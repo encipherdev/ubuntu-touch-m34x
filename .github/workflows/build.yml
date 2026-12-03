@@ -18,7 +18,7 @@ jobs:
       - name: Install verification tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld python3 shellcheck
+          sudo apt-get install -y gcc-aarch64-linux-gnu python3
 
       - name: Check Python scripts
         run: |
@@ -37,15 +37,12 @@ jobs:
       - name: Compile C shims (aarch64)
         run: |
           mkdir -p build_test
-          clang --target=aarch64-linux-gnu -fuse-ld=lld -shared -fPIC -O2 -nostdlib \
-            -Wl,--unresolved-symbols=ignore-all \
-            overlay/m34x-cfg/src/biometry_aa_fix.c -o build_test/libbiometry_aa_fix.so
-          clang --target=aarch64-linux-gnu -fuse-ld=lld -shared -fPIC -O2 -nostdlib \
-            -Wl,--unresolved-symbols=ignore-all \
-            overlay/m34x-cfg/src/cam_video_fix.c -o build_test/libcam_video_fix.so
-          clang --target=aarch64-linux-gnu -fuse-ld=lld -shared -fPIC -O2 -nostdlib \
-            -Wl,--unresolved-symbols=ignore-all \
-            overlay/m34x-cfg/src/sec_ril_shim.c -o build_test/libsec-ril-shim.so
+          aarch64-linux-gnu-gcc -shared -fPIC -O2 \
+            overlay/m34x-cfg/src/biometry_aa_fix.c -o build_test/libbiometry_aa_fix.so -ldl
+          aarch64-linux-gnu-gcc -shared -fPIC -O2 \
+            overlay/m34x-cfg/src/cam_video_fix.c -o build_test/libcam_video_fix.so -ldl
+          aarch64-linux-gnu-gcc -shared -fPIC -O2 \
+            overlay/m34x-cfg/src/sec_ril_shim.c -o build_test/libsec-ril-shim.so -ldl
 
   kernel-build:
     name: Full Halium Kernel Build
