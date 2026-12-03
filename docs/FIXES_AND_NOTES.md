@@ -60,6 +60,13 @@ This document records every root cause discovered and fixed during the bring-up 
 
 ---
 
+## 6. Waydroid (`binderfs` Node Allocation)
+
+- On Halium (`vendor_type != MAINLINE`), Waydroid's `setupBinderNodes()` skips `probeBinderDriver()` and requires `/dev/anbox-binder`, `/dev/anbox-hwbinder`, and `/dev/anbox-vndbinder` (separate from Halium's `/dev/binder`, `/dev/hwbinder`, `/dev/vndbinder`).
+- Because the kernel has `CONFIG_ANDROID_BINDERFS=y`, `overlay/m34x-cfg/m34x-early-setup.sh` allocates `anbox-binder`, `anbox-hwbinder`, and `anbox-vndbinder` via `BINDER_CTL_ADD` on `/dev/binderfs/binder-control` and symlinks them into `/dev/`.
+
+---
+
 ## 6. Debugging Tips for Next Developer / AI
 
 - **Android `logcat` from `adb shell`:** `lxc-attach` fails under `sudo` (`Failed to rexec as memfd`). Use `nsenter`:

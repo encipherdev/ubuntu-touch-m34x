@@ -33,6 +33,7 @@ Clean, reproducible Halium 12 / Ubuntu Touch `24.04-2.x` device port for the **S
   - Rear & front sensors (`jn1`, `4ha`, `hi1339`), flash (`/sys/class/camera/flash/rear_flash`), photo capture & gallery save.
   - Video preview & H.264/AAC MP4 recording (`c2.exynos.h264.encoder` via `/dev/video7` + PulseAudio `/dev/socket/micshm`).
 - **Click Apps:** All preinstalled & Click apps (`Clock`, `Calendar`, `Weather`, `Notes`, `Camera`, etc.) launch cleanly via `m34x-apparmor-complain.service`.
+- **Waydroid:** Preinstalled Waydroid `1.6.3` (`LineageOS 20` / `HALIUM_12`) runs cleanly using `binderfs` nodes (`anbox-binder`, `anbox-hwbinder`, `anbox-vndbinder`) allocated by `m34x-early-setup.sh`.
 - **USB / ADB / MTP:** ADB shell and USB networking (`usb0` tethering).
 
 ### Partial / Experimental
