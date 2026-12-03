@@ -1,12 +1,55 @@
-name: Build Ubuntu Touch Port (m34x)
+name: CI & Kernel Build (m34x)
 
 on:
   push:
     branches: [ main ]
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
-  build:
+  verify:
+    name: Verify Shims, Scripts & Patches
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install verification tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld python3 shellcheck
+
+      - name: Check Python scripts
+        run: |
+          python3 -m py_compile \
+            overlay/m34x-cfg/m34x-call-audio.py \
+            scripts/patches/patch_media_hub.py \
+            scripts/patches/patch_media_compat.py \
+            scripts/patches/patch_audioclient.py
+
+      - name: Check shell scripts
+        run: |
+          sh -n overlay/m34x-cfg/m34x-early-setup.sh
+          sh -n overlay/m34x-cfg/lomiri-camera-app-wrap
+          sh -n overlay/m34x-cfg/init-abox-alsa.sh
+
+      - name: Compile C shims (aarch64)
+        run: |
+          mkdir -p build_test
+          clang --target=aarch64-linux-gnu -fuse-ld=lld -shared -fPIC -O2 -nostdlib \
+            -Wl,--unresolved-symbols=ignore-all \
+            overlay/m34x-cfg/src/biometry_aa_fix.c -o build_test/libbiometry_aa_fix.so
+          clang --target=aarch64-linux-gnu -fuse-ld=lld -shared -fPIC -O2 -nostdlib \
+            -Wl,--unresolved-symbols=ignore-all \
+            overlay/m34x-cfg/src/cam_video_fix.c -o build_test/libcam_video_fix.so
+          clang --target=aarch64-linux-gnu -fuse-ld=lld -shared -fPIC -O2 -nostdlib \
+            -Wl,--unresolved-symbols=ignore-all \
+            overlay/m34x-cfg/src/sec_ril_shim.c -o build_test/libsec-ril-shim.so
+
+  kernel-build:
+    name: Full Halium Kernel Build
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
@@ -20,14 +63,6 @@ jobs:
             libelf-dev libncurses-dev libssl-dev lz4 brotli cpio \
             device-tree-compiler python3 python-is-python3 rsync \
             unzip zip fakeroot abootimg
-
-      - name: Prepare patched Halium ramdisk
-        run: |
-          mkdir -p halium
-          curl -sL -o halium/initrd.img-touch-arm64 \
-            https://github.com/halium/initramfs-tools-halium/releases/download/dynparts/initrd.img-touch-arm64
-          chmod +x scripts/patch-halium-initrd.sh
-          ./scripts/patch-halium-initrd.sh halium/initrd.img-touch-arm64 halium/initrd-m34x-halium.img
 
       - name: Clone & patch kernel before build
         run: |
