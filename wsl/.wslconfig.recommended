@@ -1,0 +1,6 @@
+# Tuned for 8 GB physical RAM (7.32 GB usable) on Windows 10 (build 19044)
+[wsl2]
+memory=4GB
+swap=12GB
+swapFile=C:\\Users\\geyming\\.wsl-swap.vhdx
+processors=4

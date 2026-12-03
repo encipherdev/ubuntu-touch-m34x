@@ -1,0 +1,49 @@
+name: Build Ubuntu Touch Port (m34x)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bc bison build-essential ccache curl flex git kmod \
+            libelf-dev libncurses-dev libssl-dev lz4 brotli cpio \
+            device-tree-compiler python3 python-is-python3 rsync \
+            unzip zip fakeroot abootimg
+
+      - name: Prepare patched Halium ramdisk
+        run: |
+          mkdir -p halium
+          curl -sL -o halium/initrd.img-touch-arm64 \
+            https://github.com/halium/initramfs-tools-halium/releases/download/dynparts/initrd.img-touch-arm64
+          chmod +x scripts/patch-halium-initrd.sh
+          ./scripts/patch-halium-initrd.sh halium/initrd.img-touch-arm64 halium/initrd-m34x-halium.img
+
+      - name: Clone & patch kernel before build
+        run: |
+          chmod +x build.sh
+          ./build.sh -b workdir -o out -c
+          cp -f kernel/halium.config workdir/downloads/flop_s5e8825_kernel/arch/arm64/configs/halium.config
+          for p in kernel/patches/*.patch; do
+            git -C workdir/downloads/flop_s5e8825_kernel apply --ignore-whitespace "$PWD/$p"
+          done
+
+      - name: Build Halium kernel & device tarball
+        run: |
+          ./build.sh -b workdir -o out
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu-touch-m34x-artifacts
+          path: out/

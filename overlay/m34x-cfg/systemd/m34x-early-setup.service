@@ -1,0 +1,13 @@
+[Unit]
+Description=Galaxy M34 5G (m34x) early bind-mounts and hardware setup
+DefaultDependencies=no
+After=mount-halium-overlay.service lxc-android-config.service
+Before=NetworkManager.service ofono.service repowerd.service apparmor.service lxc@android.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh /etc/systemd/system/m34x-cfg/m34x-early-setup.sh
+
+[Install]
+WantedBy=multi-user.target

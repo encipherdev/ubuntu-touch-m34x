@@ -1,0 +1,12 @@
+m34x:
+  Name: m34x
+  PrettyName: Samsung Galaxy M34 5G
+  DeviceType: phone
+  GridUnit: 21
+  WebkitDpr: 2.625
+  PrimaryOrientation: Portrait
+  SupportedOrientations:
+    - Portrait
+    - InvertedPortrait
+    - Landscape
+    - InvertedLandscape

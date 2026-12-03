@@ -1,0 +1,39 @@
+diff --git a/drivers/gpu/arm/bv_r32p1/context/mali_kbase_context.c b/drivers/gpu/arm/bv_r32p1/context/mali_kbase_context.c
+index 304bbea79..dc85baf07 100755
+--- a/drivers/gpu/arm/bv_r32p1/context/mali_kbase_context.c
++++ b/drivers/gpu/arm/bv_r32p1/context/mali_kbase_context.c
+@@ -147,7 +147,7 @@ int kbase_context_common_init(struct kbase_context *kctx)
+ 		struct pid *pid_struct;
+ 
+ 		rcu_read_lock();
+-		pid_struct = find_get_pid(kctx->tgid);
++		pid_struct = get_pid(task_tgid(current));
+ 		if (likely(pid_struct)) {
+ 			struct task_struct *task = pid_task(pid_struct, PIDTYPE_PID);
+ 
+diff --git a/drivers/gpu/arm/v_r38p1/context/mali_kbase_context.c b/drivers/gpu/arm/v_r38p1/context/mali_kbase_context.c
+index 6d20c8889..13f47e288 100755
+--- a/drivers/gpu/arm/v_r38p1/context/mali_kbase_context.c
++++ b/drivers/gpu/arm/v_r38p1/context/mali_kbase_context.c
+@@ -147,7 +147,7 @@ int kbase_context_common_init(struct kbase_context *kctx)
+ 		struct pid *pid_struct;
+ 
+ 		rcu_read_lock();
+-		pid_struct = find_get_pid(kctx->tgid);
++		pid_struct = get_pid(task_tgid(current));
+ 		if (likely(pid_struct)) {
+ 			struct task_struct *task = pid_task(pid_struct, PIDTYPE_PID);
+ 
+diff --git a/drivers/gpu/arm/v_r44p1/context/mali_kbase_context.c b/drivers/gpu/arm/v_r44p1/context/mali_kbase_context.c
+index 0164e7458..2f32f9fb2 100755
+--- a/drivers/gpu/arm/v_r44p1/context/mali_kbase_context.c
++++ b/drivers/gpu/arm/v_r44p1/context/mali_kbase_context.c
+@@ -147,7 +147,7 @@ int kbase_context_common_init(struct kbase_context *kctx)
+ 		struct pid *pid_struct;
+ 
+ 		rcu_read_lock();
+-		pid_struct = find_get_pid(kctx->tgid);
++		pid_struct = get_pid(task_tgid(current));
+ 		if (likely(pid_struct)) {
+ 			struct task_struct *task = pid_task(pid_struct, PIDTYPE_PID);
+ 

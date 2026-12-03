@@ -1,0 +1,31 @@
+diff --git a/drivers/media/platform/exynos/camera/is-core.c b/drivers/media/platform/exynos/camera/is-core.c
+index 132d7fede..e71886f13 100755
+--- a/drivers/media/platform/exynos/camera/is-core.c
++++ b/drivers/media/platform/exynos/camera/is-core.c
+@@ -27,6 +27,7 @@
+ #include <linux/videodev2.h>
+ #include <videodev2_exynos_camera.h>
+ #include <linux/vmalloc.h>
++#include <linux/dma-heap.h>
+ #include <linux/interrupt.h>
+ #include <linux/pm_qos.h>
+ #include <linux/bug.h>
+@@ -1311,6 +1312,18 @@ static int is_probe(struct platform_device *pdev)
+ 	probe_info("%s:start(%ld, %ld)\n", __func__,
+ 		sizeof(struct is_core), sizeof(struct is_video_ctx));
+ 
++#if defined(CONFIG_DMABUF_HEAPS) && defined(USE_CAMERA_HEAP)
++	{
++		struct dma_heap *cam_heap = dma_heap_find("camera");
++
++		if (!cam_heap) {
++			probe_warn("camera dma_heap not ready, deferring is_probe\n");
++			return -EPROBE_DEFER;
++		}
++		dma_heap_put(cam_heap);
++	}
++#endif
++
+ 	core = kzalloc(sizeof(struct is_core), GFP_KERNEL);
+ 	if (!core) {
+ 		probe_err("core is NULL");

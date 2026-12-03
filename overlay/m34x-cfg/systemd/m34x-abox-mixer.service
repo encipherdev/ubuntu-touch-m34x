@@ -1,0 +1,13 @@
+[Unit]
+Description=M34x ABOX speaker mixer init (waits for sound card)
+After=sysinit.target lxc-android-config.service
+Before=multi-user.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/bin/sh -c "for i in $(seq 1 120); do [ -e /dev/snd/controlC0 ] && amixer -c 0 cget name=SPK\ Active >/dev/null 2>&1 && exit 0; sleep 1; done; exit 1"
+ExecStart=/etc/systemd/system/m34x-cfg/init-abox-alsa.sh
+
+[Install]
+WantedBy=multi-user.target

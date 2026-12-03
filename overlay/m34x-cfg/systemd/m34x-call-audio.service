@@ -1,0 +1,13 @@
+[Unit]
+Description=Galaxy M34 5G (m34x) oFono CP-Call HIDL Audio Router
+After=m34x-abox-mixer.service ofono.service m34x-android-audio-hal.service
+Wants=ofono.service m34x-android-audio-hal.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /etc/systemd/system/m34x-cfg/m34x-call-audio.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

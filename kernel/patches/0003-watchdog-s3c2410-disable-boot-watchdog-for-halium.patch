@@ -1,0 +1,19 @@
+--- a/drivers/watchdog/s3c2410_wdt.c
++++ b/drivers/watchdog/s3c2410_wdt.c
+@@ -1627,6 +1627,16 @@
+ 		}
+ 	}
+ 
++#ifdef CONFIG_DEFAULT_SECURITY_APPARMOR
++	/*
++	 * Samsung sboot passes s3c2410_wdt.tmr_atboot=1 on DT bootargs, which
++	 * CONFIG_CMDLINE_EXTEND cannot override. Halium/Ubuntu Touch initrd and
++	 * systemd do not launch Android /system/bin/watchdogd during early boot,
++	 * so ensure the hardware watchdog is disabled at probe time.
++	 */
++	tmr_atboot = 0;
++#endif
++
+ 	/* Stop watchdog reset or Keepalive watchdog while setting */
+ 	if (!tmr_atboot)
+ 		s3c2410wdt_stop_intclear(wdt);

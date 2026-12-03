@@ -1,0 +1,61 @@
+# UBports deviceinfo for Samsung Galaxy M34 5G (m34x / s5e8825)
+# Values derived from exynos1280/android_device_samsung_s5e8825-common/BoardConfigCommon.mk
+
+deviceinfo_name="Samsung Galaxy M34 5G"
+deviceinfo_manufacturer="Samsung"
+deviceinfo_codename="m34x"
+deviceinfo_arch="aarch64"
+
+# Kernel & Halium
+deviceinfo_halium_version="12"
+deviceinfo_ubuntu_touch_release="24.04-2.x"
+deviceinfo_kernel_source="https://github.com/FlopKernel-Series/flop_s5e8825_kernel"
+deviceinfo_kernel_source_branch="floppy-new"
+deviceinfo_kernel_defconfig="s5e8825-unified_defconfig aosp.config droidspaces.config halium.config"
+deviceinfo_kernel_arch="arm64"
+deviceinfo_kernel_image_name="Image"
+deviceinfo_kernel_clang_compile="true"
+deviceinfo_kernel_llvm_compile="true"
+deviceinfo_kernel_use_lld="true"
+deviceinfo_prebuilt_boot_ramdisk="halium/initrd-m34x-halium.img"
+deviceinfo_ramdisk_compression="lz4"
+
+# Boot Image Header v4 & Offsets
+deviceinfo_bootimg_header_version="4"
+deviceinfo_bootimg_os_version="12.0.0"
+deviceinfo_bootimg_os_patch_level="2025-10"
+deviceinfo_flash_pagesize="4096"
+deviceinfo_flash_offset_base="0x10000000"
+deviceinfo_flash_offset_kernel="0x00008000"
+deviceinfo_flash_offset_ramdisk="0x00000000"
+deviceinfo_flash_offset_second="0x00000000"
+deviceinfo_flash_offset_tags="0x00000000"
+deviceinfo_flash_offset_dtb="0x01f00000"
+deviceinfo_bootimg_append_vbmeta="false"
+deviceinfo_kernel_cmdline="androidboot.console=0 bootconfig printk.devkmsg=on kasan=off"
+deviceinfo_kernel_vendor_cmdline="buildtime_bootconfig=enable"
+
+# DTB / DTBO
+deviceinfo_dtbo="exynos/samsung/m34x/m34x_eur_open_w00_r00.dtbo exynos/samsung/m34x/m34x_eur_open_w00_r01.dtbo"
+deviceinfo_dtbo_ids="0x0 0x1"
+deviceinfo_skip_dtbo_partition="false"
+
+# Recovery
+deviceinfo_has_recovery_partition="true"
+deviceinfo_use_unified_recovery="true"
+deviceinfo_unified_recovery_ui_density="xxhdpi"
+
+# Partition Sizes (bytes)
+deviceinfo_bootimg_partition_size="67108864"
+deviceinfo_recovery_partition_size="100663296"
+deviceinfo_vendor_boot_partition_size="33554432"
+deviceinfo_dtbo_partition_size="8388608"
+deviceinfo_has_dynamic_partitions="true"
+deviceinfo_super_partition_size="11744051200"
+deviceinfo_super_partition_group="samsung_dynamic_partitions"
+deviceinfo_super_metadata_size="65536"
+deviceinfo_super_metadata_slots="2"
+
+# Ubuntu Touch Overlay & Display (1080x2340 Super AMOLED)
+deviceinfo_use_overlaystore="true"
+deviceinfo_grid_unit_px="24"

@@ -1,0 +1,3 @@
+#!/bin/sh
+export LD_PRELOAD="/etc/systemd/system/m34x-cfg/libcam_video_fix.so${LD_PRELOAD:+:$LD_PRELOAD}"
+exec /etc/systemd/system/m34x-cfg/lomiri-camera-app.bin "$@"

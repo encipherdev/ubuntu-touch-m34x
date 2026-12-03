@@ -1,0 +1,9 @@
+service vaultkeeper /vendor/bin/vaultkeeperd
+    disabled
+    oneshot
+    override
+
+service vaultkeeper_hal /vendor/bin/vendor.samsung.hardware.security.vaultkeeper@2.0-service
+    disabled
+    oneshot
+    override

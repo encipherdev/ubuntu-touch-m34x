@@ -1,0 +1,37 @@
+diff --git a/drivers/media/platform/exynos/camera/pablo-device-iommu-group.c b/drivers/media/platform/exynos/camera/pablo-device-iommu-group.c
+index c72f28189..9c66b84d6 100755
+--- a/drivers/media/platform/exynos/camera/pablo-device-iommu-group.c
++++ b/drivers/media/platform/exynos/camera/pablo-device-iommu-group.c
+@@ -10,6 +10,9 @@
+  */
+ 
+ #include <linux/of_platform.h>
++#if defined(CONFIG_DMABUF_HEAPS)
++#include <linux/dma-heap.h>
++#endif
+ 
+ #include "is-core.h"
+ #include "is-hw.h"
+@@ -50,6 +53,22 @@ static int pablo_iommu_group_probe(struct platform_device *pdev,
+ 		return -EINVAL;
+ 	}
+ 
++#if defined(CONFIG_DMABUF_HEAPS) && defined(USE_CAMERA_HEAP)
++	{
++		struct dma_heap *dh_cam = dma_heap_find(CAMERA_HEAP_NAME);
++		struct dma_heap *dh_sys = dma_heap_find("system");
++		if (!dh_cam || !dh_sys) {
++			if (dh_cam)
++				dma_heap_put(dh_cam);
++			if (dh_sys)
++				dma_heap_put(dh_sys);
++			return -EPROBE_DEFER;
++		}
++		dma_heap_put(dh_cam);
++		dma_heap_put(dh_sys);
++	}
++#endif
++
+ 	iommu_group = devm_kzalloc(dev, sizeof(*iommu_group), GFP_KERNEL);
+ 	if (!iommu_group)
+ 		return -ENOMEM;

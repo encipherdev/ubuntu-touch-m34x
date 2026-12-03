@@ -1,0 +1,73 @@
+# udev rules for Samsung Galaxy M34 5G (m34x / s5e8825) under Ubuntu Touch (Halium)
+# Derived from s5e8825-common ueventd.s5e8825.rc and m34x init.m34x.rc
+
+# Mali GPU, DRM & Exynos 2D/Mem
+KERNEL=="mali0", MODE="0666"
+KERNEL=="ump", MODE="0666"
+KERNEL=="exynos-mem", MODE="0660"
+KERNEL=="g2d", MODE="0666"
+KERNEL=="fimg2d", MODE="0666"
+KERNEL=="m2m1shot_scaler0", MODE="0660"
+KERNEL=="scaler_ext", MODE="0660"
+SUBSYSTEM=="drm", KERNEL=="card*", MODE="0666", GROUP="video"
+SUBSYSTEM=="drm", KERNEL=="renderD*", MODE="0666", GROUP="video"
+
+# Samsung Display / DECON / Backlight
+KERNEL=="sec_display_debug", MODE="0660"
+KERNEL=="HPD", MODE="0660"
+SUBSYSTEM=="backlight", ACTION=="add", RUN+="/bin/chgrp video /sys%p/brightness", RUN+="/bin/chmod g+w /sys%p/brightness"
+
+# Video / Codec2 / Camera / V4L2
+KERNEL=="video[0-9]*", MODE="0660", GROUP="video"
+KERNEL=="media[0-9]*", MODE="0660", GROUP="video"
+KERNEL=="v4l-subdev[0-9]*", MODE="0660", GROUP="video"
+KERNEL=="m2m1shot_jpeg", MODE="0660", GROUP="video"
+KERNEL=="hdcp2", MODE="0660"
+KERNEL=="vertex[0-9]*", MODE="0660"
+
+# DMA-BUF & Ion
+SUBSYSTEM=="dma_heap", MODE="0666"
+KERNEL=="dmabuf_container", MODE="0660"
+KERNEL=="dmabuf_trace", MODE="0660"
+KERNEL=="ion", MODE="0666"
+
+# TEEgris & Secure Memory
+KERNEL=="tzdev", MODE="0666"
+KERNEL=="tziwsock", MODE="0666"
+KERNEL=="tziwshmem", MODE="0660"
+KERNEL=="tzirs", MODE="0660"
+KERNEL=="tuihw", MODE="0660"
+KERNEL=="s5p-smem", MODE="0660"
+
+# Audio & VTS & FM Radio
+SUBSYSTEM=="sound", MODE="0660", GROUP="audio"
+KERNEL=="seiren", MODE="0660", GROUP="audio"
+KERNEL=="vts_fio_dev", MODE="0660", GROUP="audio"
+KERNEL=="radio0", MODE="0660", GROUP="audio"
+
+# SCSC Wi-Fi & Bluetooth
+KERNEL=="scsc_h4_0", MODE="0660", GROUP="bluetooth"
+KERNEL=="scsc_*", MODE="0660"
+KERNEL=="mx_*", MODE="0660"
+KERNEL=="mx140_*", MODE="0660"
+
+# Shannon Modem / UMTS / RIL
+KERNEL=="umts*", MODE="0660", GROUP="radio"
+KERNEL=="drb", MODE="0660", GROUP="radio"
+KERNEL=="smd4", MODE="0660", GROUP="radio"
+KERNEL=="ipc_loopback0", MODE="0660", GROUP="radio"
+
+# Sensors (SHUB) & IIO
+KERNEL=="shub_sensorhub", MODE="0660"
+KERNEL=="shub_data_injection", MODE="0660"
+KERNEL=="iio:device*", MODE="0664"
+
+# Touchscreen & Input
+SUBSYSTEM=="input", KERNEL=="event*", MODE="0660", GROUP="input"
+
+# Side Fingerprint (esfp0) & ST NFC
+KERNEL=="esfp0", MODE="0660"
+KERNEL=="st21nfc", MODE="0660"
+
+# Vibrator
+SUBSYSTEM=="leds", KERNEL=="vibrator*", ACTION=="add", RUN+="/bin/chgrp system /sys%p/activate /sys%p/duration /sys%p/state", RUN+="/bin/chmod g+w /sys%p/activate /sys%p/duration /sys%p/state"

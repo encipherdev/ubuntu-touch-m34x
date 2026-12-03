@@ -1,0 +1,38 @@
+--- a/drivers/media/platform/exynos/camera/vendor/mcd_v2/is-vender-caminfo.c
++++ b/drivers/media/platform/exynos/camera/vendor/mcd_v2/is-vender-caminfo.c
+@@ -134,6 +134,11 @@ static int is_vender_caminfo_set_efs_data(void __user *p_efsdata_user)
+ 	caminfo_efs_data efs_data;
+ 
+ 	core = is_get_is_core();
++	if (!core || !core->vender.private_data) {
++		err("%s : core or vender private_data is NULL", __func__);
++		ret = -ENODEV;
++		goto EXIT;
++	}
+ 	specific = core->vender.private_data;
+ 
+ 	if (copy_from_user((void *)&efs_data, p_efsdata_user, sizeof(caminfo_efs_data))) {
+@@ -196,6 +201,11 @@ static int is_vender_caminfo_cmd_get_sensorid_by_cameraid(void __user *user_data
+ 	}
+ 
+ 	core = is_get_is_core();
++	if (!core || !core->vender.private_data) {
++		err("%s : core or vender private_data is NULL", __func__);
++		ret = -ENODEV;
++		goto EXIT;
++	}
+ 	specific = core->vender.private_data;
+ 
+ 	if (sensor.cameraId < SENSOR_POSITION_MAX)
+@@ -629,6 +639,11 @@ static int is_vender_caminfo_cmd_perform_cal_reload(void __user *user_data)
+ 	struct is_core *core = is_get_is_core();
+ 	struct is_vender_specific *specific = NULL;
+ 
++	if (!core || !core->vender.private_data) {
++		err("%s : core or vender private_data is NULL", __func__);
++		ret = -ENODEV;
++		goto EXIT;
++	}
+ 	specific = core->vender.private_data;
+ 
+ 	if (copy_from_user((void *)&romdata, user_data, sizeof(caminfo_romdata))) {

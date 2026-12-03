@@ -1,0 +1,20 @@
+# Build outputs & images
+out/
+out_*/
+phone_backup/
+*.img
+*.tar
+*.tar.xz
+*.lz4
+
+# Compiled binaries
+*.o
+*.so
+*.bin
+
+# Editor / Python / OS noise
+__pycache__/
+*.pyc
+*.swp
+.DS_Store
+Thumbs.db

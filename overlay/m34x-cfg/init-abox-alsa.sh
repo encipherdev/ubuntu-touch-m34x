@@ -1,0 +1,35 @@
+#!/bin/sh
+chmod 0666 /dev/snd/controlC* /dev/snd/pcmC* 2>/dev/null || true
+amixer -c 0 cset "name=ABOX VDSP0" "none" >/dev/null 2>&1 || true
+amixer -c 0 cset "name=ABOX VDSP1" "none" >/dev/null 2>&1 || true
+amixer -c 0 cset "name=ABOX UAIF1 Width" 32 >/dev/null
+amixer -c 0 cset "name=ABOX UAIF1 Channel" 2 >/dev/null
+amixer -c 0 cset "name=ABOX UAIF1 Rate" 48000 >/dev/null
+amixer -c 0 cset "name=ABOX UAIF1 Extend BCLK" 1 >/dev/null
+amixer -c 0 cset "name=ABOX SIFS0 Width" 32 >/dev/null
+amixer -c 0 cset "name=ABOX SIFS0 Channel" 2 >/dev/null
+amixer -c 0 cset "name=ABOX RDMA0 Width" 32 >/dev/null
+amixer -c 0 cset "name=ABOX RDMA0 Channel" 2 >/dev/null
+amixer -c 0 cset "name=ABOX RDMA0 Rate" 48000 >/dev/null
+amixer -c 0 cset "name=ABOX SPUS OUT0" "SIFS0" >/dev/null
+amixer -c 0 cset "name=ABOX UAIF1 SPK" "SIFS0" >/dev/null
+amixer -c 0 cset "name=SPK Active" 1 >/dev/null
+amixer -c 0 cset "name=SPEAKER Switch" 1 >/dev/null
+amixer -c 0 cset "name=SPK Mute" 0 >/dev/null
+amixer -c 0 cset "name=SPK Gain" 12 >/dev/null
+amixer -c 0 cset "name=ABOX UAIF0 Width" 32 >/dev/null
+amixer -c 0 cset "name=ABOX UAIF0 Channel" 2 >/dev/null
+amixer -c 0 cset "name=ABOX UAIF0 Rate" 48000 >/dev/null
+amixer -c 0 cset "name=ABOX UAIF0 Extend BCLK" 1 >/dev/null
+amixer -c 0 cset "name=ABOX NSRC1" "UAIF0" >/dev/null
+amixer -c 0 cset "name=ABOX SIFM1" "WDMA" >/dev/null
+amixer -c 0 cset "name=ABOX WDMA1 Width" 16 >/dev/null
+amixer -c 0 cset "name=ABOX WDMA1 Channel" 2 >/dev/null
+amixer -c 0 cset "name=ABOX WDMA1 Rate" 48000 >/dev/null
+amixer -c 0 cset "name=Stereo1 ADC L Mux" "ADC2" >/dev/null
+amixer -c 0 cset "name=Stereo1 ADC R Mux" "ADC2" >/dev/null
+amixer -c 0 cset "name=Stereo1 ADC MIXL ADC1 Switch" 1 >/dev/null
+amixer -c 0 cset "name=Stereo1 ADC MIXR ADC1 Switch" 1 >/dev/null
+amixer -c 0 cset "name=MAINMIC Switch" 1 >/dev/null
+amixer -c 0 cset "name=IN2 Boost Volume" 16 >/dev/null
+amixer -c 0 cset "name=STO1 ADC Capture Volume" 47,47 >/dev/null
