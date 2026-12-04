@@ -85,14 +85,11 @@ static MpInt_fn g_mp_set_mute = NULL;
 static MpInt2_fn g_mp_set_mode = NULL;
 static MpInt2_fn g_mp_set_path = NULL;
 static MpInt2_fn g_mp_set_vol = NULL;
-static uintptr_t g_impl_base = 0;
+static void **g_sec_ril_proxy = NULL;
 
 static void *get_sec_ril(int sock) {
-    if (!g_impl_base || sock < 0 || sock > 1) return NULL;
-    void ***arr_ptr = (void ***)(g_impl_base + 0x4df068);
-    void **proxy_arr = *arr_ptr;
-    if (!proxy_arr) return NULL;
-    void *proxy = proxy_arr[sock];
+    if (!g_sec_ril_proxy || sock < 0 || sock > 1) return NULL;
+    void *proxy = g_sec_ril_proxy[sock];
     if (!proxy) return NULL;
     return *(void **)((uint8_t *)proxy + 0x8);
 }
@@ -202,15 +199,16 @@ const void *RIL_Init(const struct RIL_Env *env, int argc, char **argv) {
     g_real_env = env;
     g_wrap_env = *env;
     g_wrap_env.OnRequestComplete = wrap_OnRequestComplete;
+    g_wrap_env.OnUnsolicitedResponse = wrap_OnUnsolicitedResponse;
 
     struct RIL_RadioFunctions_Slot *funcs = (struct RIL_RadioFunctions_Slot *)real_init(&g_wrap_env, argc, argv);
     if (!funcs) {
         __android_log_print(LOG_ERR, TAG, "real RIL_Init returned null");
         return NULL;
     }
+    g_sec_ril_proxy = (void **)dlsym(h, "secRilProxy");
     g_real_onRequest0 = funcs[0].onRequest;
     if (g_real_onRequest0) {
-        g_impl_base = (uintptr_t)g_real_onRequest0 - 0x20a4c8;
         g_set_enable_unsol = (SetEnableUnsol_fn)dlsym(h, "_ZN6SecRil22SetEnableUnsolResponseEb");
         g_get_sound_mgr = (GetSoundMgr_fn)dlsym(h, "_ZN6SecRil15GetSoundManagerEv");
         g_create_msg = (CreateMsg_fn)dlsym(h, "_Z13CreateMessageP7HandleriP6Object");

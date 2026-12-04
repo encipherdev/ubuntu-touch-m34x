@@ -33,6 +33,7 @@ jobs:
           sh -n overlay/m34x-cfg/m34x-early-setup.sh
           sh -n overlay/m34x-cfg/lomiri-camera-app-wrap
           sh -n overlay/m34x-cfg/init-abox-alsa.sh
+          bash -n scripts/install-twrp.sh
 
       - name: Compile C shims (aarch64)
         run: |

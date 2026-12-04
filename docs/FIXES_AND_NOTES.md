@@ -35,6 +35,13 @@ This document records every root cause discovered and fixed during the bring-up 
 - **Recurring SMS `INVALID_RESPONSE` / `E_INVALID_IPC`:**
   - Samsung `rild` (`libsec-ril-impl.so`) logs `Use default SMSC. ` (empty) and fails `IpcTxSendSms()` with `E_INVALID_IPC` until `ofono` queries/sets `ServiceCenterAddress`.
   - `overlay/m34x-cfg/m34x-call-audio.py` (`sync_smsc`) reads `ServiceCenterAddress` from `org.ofono.MessageManager` on `/ril_0` and `/ril_1`, calls `SetProperty("ServiceCenterAddress", sca)`, retries every 5s until synced, and re-syncs on `org.ofono.Modem` `PropertyChanged` (`Online`, `Interfaces`, `Powered`).
+- **Incoming SMS & `sec_ril_shim` (`overlay/m34x-cfg/src/sec_ril_shim.c`):**
+  - Stock Samsung `libsec-ril.so` logs `IpcRxIncomingMsg()` on incoming SMS, but does not forward `RIL_UNSOL_RESPONSE_NEW_SMS` to oFono unless `SecRil::SetEnableUnsolResponse(true)` is enabled.
+  - Deploying `sec_ril_shim.c` as `/android/vendor/lib64/libsec-ril.so` (with stock `libsec-ril.so` renamed to `libsec-ril-impl.so` inside `/etc/systemd/system/m34x-cfg/vendor_lib64/`) dynamically resolves `secRilProxy` via `dlsym`, enables `SetEnableUnsolResponse(1)` on RIL requests, hooks `OnUnsolicitedResponse`, and normalizes `GET_SMSC_ADDRESS` (`"905598008000",145` -> `+905598008000`).
+  - Must be linked against Bionic `liblog.so`, `libdl.so`, and `libc.so` (Android `linker64` requires explicit `DT_NEEDED` entries).
+- **Display Boot Race (`lightdm` vs `composer@2.4`):**
+  - If `lomiri-system-compositor` (`lightdm`) opens `/dev/dri/card0` before `android.hardware.graphics.composer@2.4-service` initializes, `composer@2.4` fails with `clearDisplay:: Failed to commit pset ret=-13` (`-EACCES`) and the screen stays frozen on the Samsung boot logo.
+  - `overlay/m34x-cfg/systemd/10-wait-composer.conf` (`lightdm.service.d`) orders `lightdm` `After=lxc-android-config.service` and waits for `composer@2.4` before starting `lightdm`.
 - **Voice Call Audio:**
   - `m34x-call-audio.py` listens to `org.ofono.VoiceCallManager` `CallAdded`/`CallRemoved`, suspends PulseAudio, configures ABOX ALSA mixer, and activates HIDL `secaudiohalaidl` (`cpcall`) via `libgbinder`.
 
