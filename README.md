@@ -28,11 +28,11 @@ Clean, reproducible Halium 12 / Ubuntu Touch `24.04-2.x` device port for the **S
 - **Telephony (Calls & SMS):**
   - Voice calls with HIDL `secaudiohalaidl` + ABOX ALSA routing (`m34x-call-audio.py`).
   - SMS send/receive (`sync_smsc` in `m34x-call-audio.py` syncs `ServiceCenterAddress` on boot and modem state changes so `rild` never hits empty-SMSC `E_INVALID_IPC`).
-- **Audio & Media:** PulseAudio + ABOX ALSA mixer (`init-abox-alsa.sh`), `media-hub-server` patched for kernels without `SO_PEERSEC`.
+- **Audio & Media:** PulseAudio + ABOX ALSA mixer (`init-abox-alsa.sh`), stock `media-hub-server` with native kernel `SO_PEERSEC`.
 - **Camera (Photo & Video):**
   - Rear & front sensors (`jn1`, `4ha`, `hi1339`), flash (`/sys/class/camera/flash/rear_flash`), photo capture & gallery save.
   - Video preview & H.264/AAC MP4 recording (`c2.exynos.h264.encoder` via `/dev/video7` + PulseAudio `/dev/socket/micshm`).
-- **Click Apps:** All preinstalled & Click apps (`Clock`, `Calendar`, `Weather`, `Notes`, `Camera`, etc.) launch cleanly via `m34x-apparmor-complain.service`.
+- **AppArmor (`enforce`) & Click Apps:** Full AppArmor `enforce` mode with native `SO_PEERSEC` (`0008-apparmor-unix-peer-label-so-peersec.patch`) and `/dev/dma_heap/*` GPU rules (`apparmor-easyprof-ubuntu_m34x`); all Click apps (`Clock`, `Calendar`, `Weather`, `Notes`, `Camera`, `OpenStore`, `Terminal`) run confined in `enforce` mode.
 - **Waydroid:** Preinstalled Waydroid `1.6.3` (`LineageOS 20` / `HALIUM_12`) runs cleanly using `binderfs` nodes (`anbox-binder`, `anbox-hwbinder`, `anbox-vndbinder`) allocated by `m34x-early-setup.sh`.
 - **USB / ADB / MTP:** ADB shell and USB networking (`usb0` tethering).
 
@@ -42,7 +42,7 @@ Clean, reproducible Halium 12 / Ubuntu Touch `24.04-2.x` device port for the **S
 
 ### Not Working / Open Issues
 - **Fingerprint Sensor (`ec6xx` / `/dev/esfp0`):**
-  - `biometryd` connects to `vendor.samsung.hardware.biometrics.fingerprint@3.0-service` (`libbiometry_aa_fix.so` fixes the AppArmor context crash).
+  - `biometryd` connects to `vendor.samsung.hardware.biometrics.fingerprint@3.0-service` natively with kernel `SO_PEERSEC`.
   - However, `bauth_FPBAuthService` returns `check_opcode func_ret_val error = 53` (`Do not update calib!`) and no `ec6xx_drdy` IRQ fires in `/proc/interrupts`.
 - **GNSS / GPS:** `vendor.samsung.hardware.gnss@2.1-service` logs `Error creating IO port` / `disconnected` in `logcat`.
 - **Samsung TEE / Proca / VaultKeeper:** `PA_DAEMON` / `CASS_DEBUG` / `gatekeeper@1.0` fail inside the LXC container (`TA_PKG: model name does not match`).

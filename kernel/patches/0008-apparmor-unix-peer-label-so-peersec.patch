@@ -1,0 +1,68 @@
+From: encipherdev <encipherdev@users.noreply.github.com>
+Subject: [PATCH] apparmor: propagate peer labels on unix_stream_connect and socketpair
+
+Linux 5.10 mainline AppArmor implements socket_getpeersec_stream (SO_PEERSEC)
+by reading SK_CTX(sk)->peer, but never populates ctx->peer on AF_UNIX
+connections or socketpairs, causing getsockopt(SO_PEERSEC) to return
+-ENOPROTOOPT for all UNIX domain sockets.
+
+Implement apparmor_unix_stream_connect and apparmor_socket_socketpair LSM
+hooks so peer labels are propagated across connected AF_UNIX stream sockets
+and socketpairs, enabling D-Bus GetConnectionCredentials(LinuxSecurityLabel),
+media-hub, biometryd, and trust-store confinement checks in full enforce mode.
+
+---
+ security/apparmor/lsm.c | 34 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 34 insertions(+)
+
+diff --git a/security/apparmor/lsm.c b/security/apparmor/lsm.c
+--- a/security/apparmor/lsm.c
++++ b/security/apparmor/lsm.c
+@@ -1156,6 +1156,38 @@ static int apparmor_socket_getpeersec_dgram(struct socket *sock,
+  *       instead of task, because of the case where an implicitly labeled
+  *       socket is shared by different tasks.
+  */
++static int apparmor_unix_stream_connect(struct sock *sock, struct sock *other,
++					struct sock *newsk)
++{
++	struct aa_sk_ctx *sock_ctx = SK_CTX(sock);
++	struct aa_sk_ctx *other_ctx = SK_CTX(other);
++	struct aa_sk_ctx *new_ctx = SK_CTX(newsk);
++
++	if (sock_ctx && other_ctx && new_ctx) {
++		aa_put_label(xchg(&sock_ctx->peer,
++				  aa_get_label(other_ctx->label)));
++		aa_put_label(xchg(&new_ctx->label,
++				  aa_get_label(other_ctx->label)));
++		aa_put_label(xchg(&new_ctx->peer,
++				  aa_get_label(sock_ctx->label)));
++	}
++
++	return 0;
++}
++
++static int apparmor_socket_socketpair(struct socket *socka, struct socket *sockb)
++{
++	struct aa_sk_ctx *ctx_a = SK_CTX(socka->sk);
++	struct aa_sk_ctx *ctx_b = SK_CTX(sockb->sk);
++
++	if (ctx_a && ctx_b) {
++		aa_put_label(xchg(&ctx_a->peer, aa_get_label(ctx_b->label)));
++		aa_put_label(xchg(&ctx_b->peer, aa_get_label(ctx_a->label)));
++	}
++
++	return 0;
++}
++
+ static void apparmor_sock_graft(struct sock *sk, struct socket *parent)
+ {
+ 	struct aa_sk_ctx *ctx = SK_CTX(sk);
+@@ -1227,6 +1259,8 @@ static struct security_hook_list apparmor_hooks[] __lsm_ro_after_init = {
+ 	LSM_HOOK_INIT(sk_free_security, apparmor_sk_free_security),
+ 	LSM_HOOK_INIT(sk_clone_security, apparmor_sk_clone_security),
+ 
++	LSM_HOOK_INIT(unix_stream_connect, apparmor_unix_stream_connect),
++	LSM_HOOK_INIT(socket_socketpair, apparmor_socket_socketpair),
+ 	LSM_HOOK_INIT(socket_create, apparmor_socket_create),
+ 	LSM_HOOK_INIT(socket_post_create, apparmor_socket_post_create),
+ 	LSM_HOOK_INIT(socket_bind, apparmor_socket_bind),

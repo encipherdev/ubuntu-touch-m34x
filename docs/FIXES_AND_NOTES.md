@@ -15,20 +15,18 @@ This document records every root cause discovered and fixed during the bring-up 
 | `0005-gpu-arm-mali-use-task-tgid-for-pid-lookup.patch` | Mali GPU | Uses `task_tgid` for PID lookup in `mali_kbase` so multi-threaded Wayland/Mir clients resolve memory/context properly. |
 | `0006-media-exynos-camera-defer-probe-until-camera-dma-heap.patch` | Exynos Camera | Defers camera probe until `samsung_dma_heap` registers `"camera"` heap. |
 | `0007-media-exynos-camera-defer-iommu-group-until-dma-heap.patch` | Exynos Camera | **Critical camera fix:** `pablo-device-iommu-group.c` probed before `samsung_dma_heap` registered `"camera"`/`"system"`, leaving `dh_camera`/`dh_system` `NULL` and causing `-ENOMEM (-12)` in `is_subdev_internal_alloc_buffer` (`VIDIOC_S_INPUT`). Defers with `-EPROBE_DEFER` until `dma_heap_find("camera")` & `dma_heap_find("system")` succeed. |
+| `0008-apparmor-unix-peer-label-so-peersec.patch` | AppArmor | **Full enforce fix:** Implements `apparmor_unix_stream_connect` and `apparmor_socket_socketpair` LSM hooks in `security/apparmor/lsm.c` so `SK_CTX(sk)->peer` is populated for `SO_PEERSEC` (`GetConnectionCredentials` `LinuxSecurityLabel`), eliminating `-ENOPROTOOPT`. |
 
 ---
 
-## 2. AppArmor & Userspace Crashes
+## 2. AppArmor Full `enforce` Mode
 
-- **Click Apps Segfaulting on Launch:**
-  - The 5.10 kernel lacks `SO_PEERSEC` AppArmor socket mediation (`ENOPROTOOPT`), causing confined Click apps to crash on launch.
-  - `m34x-apparmor-complain.service` runs `After=apparmor.service click-apparmor.service` (`WantedBy=multi-user.target`) and switches `/var/lib/apparmor/profiles/click_*` to complain mode (`/sbin/apparmor_parser -Cr`).
-- **`media-hub-server` `SIGABRT` (`Camera` / Media Playback Crash):**
-  - `org.freedesktop.DBus.GetConnectionCredentials` omits `LinuxSecurityLabel` without `SO_PEERSEC`, causing `media-hub-server` to throw `std::runtime_error("apparmor::Context cannot be created for empty name.")`.
-  - `scripts/patches/patch_media_hub.py` patches `0x33610` to fall back to `"unconfined"`, loaded via `~/.config/systemd/user/media-hub.service.d/m34x.conf`.
-- **`biometryd` `boost::optional` Crash:**
-  - `biometryd` crashed when `GetConnectionAppArmorSecurityContext` failed.
-  - `overlay/m34x-cfg/src/biometry_aa_fix.c` (`LD_PRELOAD` via `biometryd-m34x.conf`) returns `"unconfined"` on `AppArmorSecurityContextUnknown`.
+- **Kernel `SO_PEERSEC` Support (`0008-apparmor-unix-peer-label-so-peersec.patch`):**
+  - Linux 5.10 mainline AppArmor implemented `apparmor_socket_getpeersec_stream` reading `SK_CTX(sk)->peer`, but never populated `ctx->peer` on `AF_UNIX` connections, returning `-ENOPROTOOPT`.
+  - With `apparmor_unix_stream_connect` and `apparmor_socket_socketpair`, `org.freedesktop.DBus.GetConnectionCredentials` returns `LinuxSecurityLabel`, and stock `media-hub-server` and `biometryd` run natively without `"unconfined"` fallback shims.
+- **DMA-BUF Heap & Camera Wrapper Rules (`overlay/usr/share/apparmor/hardware/graphics.d/apparmor-easyprof-ubuntu_m34x`):**
+  - Android 12 `gralloc4` opens `/dev/dma_heap/system` instead of legacy `/dev/ion`, which caused confined Click apps to `SIGSEGV` in `enforce` mode when `EACCES` hit.
+  - Adding `/dev/dma_heap/* rw`, `/dev/mali[0-9]* rw`, and the `cam_video_fix.so` / `lomiri-camera-app.bin` paths to `/usr/share/apparmor/hardware/graphics.d/apparmor-easyprof-ubuntu_m34x` allows all Click apps (including `Camera`) to run in full `enforce` mode.
 
 ---
 

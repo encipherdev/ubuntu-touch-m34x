@@ -1,0 +1,5 @@
+  # Samsung Exynos 1280 (m34x) GPU, DMA-BUF heaps, and camera wrapper
+  /dev/mali[0-9]* rw,
+  /dev/dma_heap/* rw,
+  /etc/systemd/system/m34x-cfg/cam_video_fix.so mr,
+  /etc/systemd/system/m34x-cfg/lomiri-camera-app.bin rix,

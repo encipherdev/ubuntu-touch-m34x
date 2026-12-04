@@ -49,17 +49,12 @@
 ### 4.1 Compile the C Shims (on device or with `aarch64` clang/gcc)
 
 ```bash
-# 1. biometryd AppArmor fallback shim
-clang --target=aarch64-linux-gnu -fuse-ld=lld -shared -fPIC -O2 -nostdlib \
-  -Wl,--unresolved-symbols=ignore-all \
-  overlay/m34x-cfg/src/biometry_aa_fix.c -o libbiometry_aa_fix.so
-
-# 2. Camera video mode shim (blocks /dev/video* probing + preserves tpidr_el0+40)
+# 1. Camera video mode shim (blocks /dev/video* probing + preserves tpidr_el0+40)
 clang --target=aarch64-linux-gnu -fuse-ld=lld -shared -fPIC -O2 -nostdlib \
   -Wl,--unresolved-symbols=ignore-all \
   overlay/m34x-cfg/src/cam_video_fix.c -o libcam_video_fix.so
 
-# 3. Samsung RIL shim (if needed for legacy RIL audio/hooks)
+# 2. Samsung RIL shim (if needed for legacy RIL audio/hooks)
 clang --target=aarch64-linux-gnu -fuse-ld=lld -shared -fPIC -O2 \
   overlay/m34x-cfg/src/sec_ril_shim.c -o libsec-ril-shim.so -ldl
 ```
@@ -69,32 +64,26 @@ clang --target=aarch64-linux-gnu -fuse-ld=lld -shared -fPIC -O2 \
 Pull the target binaries from the live device and run the reproducible patch scripts in `scripts/patches/`:
 
 ```bash
-# 1. media-hub-server (AppArmor empty label fallback)
-adb pull /usr/bin/media-hub-server /tmp/media-hub-server
-python3 scripts/patches/patch_media_hub.py /tmp/media-hub-server /tmp/media-hub-server-m34x
-
-# 2. 64-bit libmedia_compat_layer.so (MediaRecorder::readAudio false stack check)
+# 1. 64-bit libmedia_compat_layer.so (MediaRecorder::readAudio false stack check)
 adb pull /android/system/lib64/libmedia_compat_layer.so /tmp/libmedia_compat_layer.so
 python3 scripts/patches/patch_media_compat.py /tmp/libmedia_compat_layer.so /tmp/libmedia_compat_layer.patched.so
 
-# 3. 32-bit libaudioclient.so (AudioSystem::releaseAudioSessionId no-op)
+# 2. 32-bit libaudioclient.so (AudioSystem::releaseAudioSessionId no-op)
 adb pull /android/system/lib/libaudioclient.so /tmp/libaudioclient.so
 python3 scripts/patches/patch_audioclient.py /tmp/libaudioclient.so /tmp/libaudioclient.patched.so
 ```
 
 ### 4.3 Install Overlay Files on Device
 
-1. Copy `overlay/system/*` into `/`.
-2. Copy `overlay/m34x-cfg/*`, the compiled `.so` shims, and the 3 patched binaries into `/etc/systemd/system/m34x-cfg/`.
+1. Copy `overlay/system/*` and `overlay/usr/*` into `/`.
+2. Copy `overlay/m34x-cfg/*`, the compiled `.so` shims, and the 2 patched binaries into `/etc/systemd/system/m34x-cfg/`.
 3. Copy `/usr/share/click/preinstalled/camera.ubports/4.2.1/lomiri-camera-app` to `/etc/systemd/system/m34x-cfg/lomiri-camera-app.bin`.
-4. Install systemd units & drop-ins:
-   - `/etc/systemd/system/`: `m34x-early-setup.service`, `m34x-apparmor-complain.service`, `m34x-call-audio.service`, `m34x-abox-mixer.service`, `m34x-android-audio-hal.service`, `m34x-android-nfc-hal.service`
-   - `/etc/systemd/system/biometryd.service.d/m34x.conf` (`biometryd-m34x.conf`)
-   - `/home/phablet/.config/systemd/user/media-hub.service.d/m34x.conf` (`media-hub-m34x.conf`)
+4. Install systemd units:
+   - `/etc/systemd/system/`: `m34x-early-setup.service`, `m34x-call-audio.service`, `m34x-abox-mixer.service`, `m34x-android-audio-hal.service`, `m34x-android-nfc-hal.service`
 5. Enable the services and reboot:
    ```bash
    sudo systemctl daemon-reload
-   sudo systemctl enable m34x-early-setup.service m34x-apparmor-complain.service \
+   sudo systemctl enable m34x-early-setup.service \
      m34x-call-audio.service m34x-abox-mixer.service m34x-android-audio-hal.service
    sudo reboot
    ```
